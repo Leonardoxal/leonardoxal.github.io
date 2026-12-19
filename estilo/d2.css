@@ -1,0 +1,198 @@
+/* Proposta D.2: composição por função, ornamento e acabamento. Vem depois de base.css e telas.css.
+   Temas futuros (bizantino, românico, barroco…) trocam as variáveis de cor e ornamentos.css, sem tocar nas telas. */
+
+/* ---------- Peças: friso, florão, filactera ---------- */
+:root { --ornamento: var(--ouro); --moldura: var(--ouro); }
+.portico::after { -webkit-mask: var(--orn-friso) repeat-x top / 36px 21px; mask: var(--orn-friso) repeat-x top / 36px 21px; }
+h2 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vista > section > h2::before, .vista > .sec-estante h2::before, .bloco h2::before, .do-modulo h2::before {
+  content: ""; display: block; flex: none; width: 22px; height: 22px; background: var(--ornamento);
+  -webkit-mask: var(--orn-florao) center / contain no-repeat; mask: var(--orn-florao) center / contain no-repeat; }
+.portico { position: relative; }
+.portico::after { content: ""; position: absolute; left: 50%; bottom: -21px; width: 100vw; height: 21px; transform: translateX(-50%); background: var(--faixa); }
+
+/* ---------- Cabeçalhos com santo: cada função tem a sua matéria ---------- */
+.vista:has(> .santos-aba) { position: relative; isolation: isolate; }
+.vista:has(> .santos-aba)::after { content: ""; grid-row: 1; grid-column: 1 / -1; z-index: -1; align-self: end; height: 21px; margin: 0 calc(50% - 50vw) 13px; background: var(--faixa);
+  -webkit-mask: var(--orn-friso) repeat-x center top / 36px 21px; mask: var(--orn-friso) repeat-x center top / 36px 21px; }
+.vista:has(> .santos-aba)::before { z-index: -1; background-color: var(--faixa); }
+.vista:has(> .santos-aba) > .cab { position: relative; }
+
+/* acervo: verde de encadernação */
+.vista:is([data-tela="biblioteca"], [data-tela="mediateca"], [data-tela="trilha"], [data-tela="livro"]) { --faixa: #1c352c; --faixa-2: #27473b; }
+/* exploração: folha de atlas, clara, com rosa dos ventos */
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="autores"], [data-tela="simbolos"], [data-tela="idiomas"], [data-tela="area"], [data-tela="ideia"]) {
+  --faixa: var(--papel-2); --faixa-tinta: var(--tinta); --faixa-tinta-2: var(--tinta-2); --ouro-claro: var(--ouro-texto); --ornamento: var(--ouro-texto); }
+/* estudo e escrita: página de manuscrito */
+.vista:is([data-tela="caderno"], [data-tela="plano"], [data-tela="revisar"], [data-tela="cartoes"]) {
+  --faixa: var(--superficie); --faixa-tinta: var(--tinta); --faixa-tinta-2: var(--tinta-2); --ouro-claro: var(--vinho); }
+/* provas: borgonha de chancelaria */
+.vista:is([data-tela="avaliacoes"], [data-tela="aval"]) { --faixa: #4d1723; --faixa-2: #64202f; }
+/* percurso: pedra */
+.vista[data-tela="escada"] { --faixa: #2b2a33; --faixa-2: #3a3945; }
+/* disciplinas: a cor litúrgica de cada uma */
+.vista[data-alvo="disciplina-filosofia"] { --faixa: #1d3557; }
+.vista[data-alvo="disciplina-historia"] { --faixa: #4a2c1d; }
+.vista[data-alvo="disciplina-geografia"] { --faixa: #16404a; }
+.vista[data-alvo="disciplina-sociologia"] { --faixa: #3a2a4d; }
+.vista[data-alvo="disciplina-economia"] { --faixa: #3d3a1c; }
+.vista[data-alvo="disciplina-simbologia"] { --faixa: #3b1a3f; }
+.vista[data-alvo="disciplina-ciencia-politica"] { --faixa: #43202a; }
+.vista[data-alvo="disciplina-direito"] { --faixa: #2a2f36; }
+.vista[data-tela="disciplina"] { --motivo: var(--orn-rosacea); }
+.vista:is([data-alvo="disciplina-geografia"], [data-alvo="disciplina-historia"]) { --motivo: var(--orn-bussola); }
+.vista:is([data-alvo="disciplina-filosofia"], [data-alvo="disciplina-direito"]) { --motivo: var(--orn-florao); }
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="autores"], [data-tela="idiomas"], [data-tela="area"]) { --motivo: var(--orn-bussola); }
+.vista:is([data-tela="biblioteca"], [data-tela="mediateca"], [data-tela="avaliacoes"], [data-tela="escada"], [data-tela="painel"], [data-tela="estudar"]) { --motivo: var(--orn-rosacea); }
+.vista:has(> .santos-aba) > .cab::after { content: ""; position: absolute; right: -10px; top: 50%; width: 250px; height: 250px; transform: translateY(-50%); background: var(--ornamento); opacity: .17; z-index: -1; pointer-events: none;
+  -webkit-mask: var(--motivo, none) center / contain no-repeat; mask: var(--motivo, linear-gradient(transparent, transparent)) center / contain no-repeat; }
+
+/* ---------- Início e painel ---------- */
+.retabulo { position: relative; isolation: isolate; }
+.retabulo::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 40%; width: min(760px, 100%); aspect-ratio: 1; transform: translate(-50%, -50%); background: var(--ouro); opacity: .16;
+  -webkit-mask: var(--orn-rosacea) center / contain no-repeat; mask: var(--orn-rosacea) center / contain no-repeat; }
+.vao .lema::before, .vao .lema::after { content: ""; display: inline-block; width: 20px; height: 20px; margin-inline: 0 10px; vertical-align: -2px; background: currentColor; -webkit-mask: var(--orn-florao) center / contain no-repeat; mask: var(--orn-florao) center / contain no-repeat; }
+.vao .lema::after { margin-inline: 10px 0; }
+.vista[data-tela="painel"] > .painel-cab { padding-block: 18px 40px; }
+.vista[data-tela="painel"] > .painel-cab h1 { font-size: clamp(2rem, 3.4vw, 2.7rem); }
+.vista[data-tela="painel"] .santos-aba .patrono { width: 140px; }
+.painel-cab .btn.primario { font-size: 1.15rem; padding: 14px 26px; outline: 1px solid var(--ouro); outline-offset: 4px; }
+.indicadores { background: var(--superficie); border: 1px solid var(--moldura); outline: 1px solid var(--moldura); outline-offset: 4px; margin: 6px 4px 28px; }
+.indicadores .ind:first-child { padding-left: 22px; background: color-mix(in srgb, var(--ouro) 14%, transparent); }
+.ind-rot { min-height: 1.4em; }
+
+/* ---------- Percurso: arcada que sobe ---------- */
+@media (min-width: 821px) {
+  .escadaria ol { gap: 4px; }
+  .escadaria ol > li { border: 1px solid var(--moldura); border-bottom: 6px solid var(--moldura); border-radius: 50% 50% 0 0 / 34px 34px 0 0; padding-top: 16px; text-align: center; }
+  .escadaria ol a { padding: 8px 3px; text-align: center; }
+  .escadaria ol > .feito { border-width: 1px 1px 10px; }
+  .escadaria ol > .atual { background: #641e2d; }
+  .escadaria ol > li::before { content: ""; display: block; width: 18px; height: 18px; margin: 0 auto; background: var(--ouro-texto); -webkit-mask: var(--orn-florao) center / contain no-repeat; mask: var(--orn-florao) center / contain no-repeat; }
+  .escadaria ol > .atual::before { background: #e4cb93; }
+}
+.fases li { border-top-width: 4px; }
+
+/* ---------- Aula ---------- */
+.aula .cab { border-bottom: 0; }
+.aula .cab::after { content: ""; display: block !important; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: var(--ouro-texto); -webkit-mask: var(--orn-filactera) center / 240px 22px no-repeat, linear-gradient(#000 0 0) left 10px / calc(50% - 130px) 1px no-repeat, linear-gradient(#000 0 0) right 10px / calc(50% - 130px) 1px no-repeat; mask: var(--orn-filactera) center / 240px 22px no-repeat, linear-gradient(#000 0 0) left 10px / calc(50% - 130px) 1px no-repeat, linear-gradient(#000 0 0) right 10px / calc(50% - 130px) 1px no-repeat; }
+.aula #s2 > p:first-of-type::first-letter, .capitular::first-letter { border: 2px solid #c9aa69; box-shadow: 0 0 0 3px #641e2d; margin: .08em .18em 0 3px; }
+.aula > .lateral, .aula details.sumario { border-top: 3px solid var(--moldura); }
+
+/* ---------- Biblioteca: encadernações ---------- */
+.capa { border-radius: 2px 5px 5px 2px; }
+.capa::before { inset: 7px 7px 7px 13px; border: 1px solid #c9aa69; outline: 1px solid rgb(201 170 105 / .45); outline-offset: -5px; }
+.capa::after { width: 9px; background: repeating-linear-gradient(180deg, transparent 0 13%, #c9aa69 13% 14.5%, transparent 14.5% 16%, #c9aa69 16% 17%, transparent 17% 25%), rgb(0 0 0 / .32); }
+.capa > span { padding: 4px 2px 0; text-align: center; }
+.capa small { text-align: center; padding-bottom: 3px; }
+.capa > small::before { content: ""; display: block; width: 30px; height: 30px; margin: 0 auto 8px; background: #c9aa69; -webkit-mask: var(--orn-florao) center / contain no-repeat; mask: var(--orn-florao) center / contain no-repeat; }
+.pano-verde > small::before { -webkit-mask-image: var(--orn-rosacea); mask-image: var(--orn-rosacea); width: 40px; height: 40px; }
+.pano-couro > small::before { -webkit-mask-image: var(--orn-bussola); mask-image: var(--orn-bussola); width: 38px; height: 38px; }
+.sec-estante .estante { border-bottom: 14px solid #4a3426; padding-bottom: 0; }
+.sec-estante .estante a > small { color: var(--tinta-2); }
+.cartao-livro a { border-left: 9px solid var(--moldura) !important; padding-left: 16px !important; }
+
+/* ---------- Mediateca: cada arte tem a sua sala ---------- */
+.midias { gap: 30px; }
+.midias > li { position: relative; padding: 22px 24px 26px; border: 1px solid var(--moldura); background: var(--superficie); }
+.midias .emblema { width: 82px; height: 123px; }
+.midias ul li { padding-inline: 2px; }
+/* ler: lombadas sobre a prateleira */
+.midias > li[class*="m-li"] { border-top: 0; border-bottom: 14px solid #4a3426; }
+.midias > li[class*="m-li"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: repeating-linear-gradient(90deg, #1d2f55 0 14px, #c9aa69 14px 16px, #641e2d 16px 34px, #203b31 34px 44px, #5b3f27 44px 66px, #c9aa69 66px 68px); }
+/* assistir: proscênio com cortina */
+.midias > .m-cinema { background: #1a1418; color: #f4eddc; border: 8px solid #641e2d; border-image: repeating-linear-gradient(90deg, #641e2d 0 10px, #43121d 10px 20px) 24 / 14px 8px 8px; --tinta-2: #d5c9bd; --linha: #4a353d; --azul: #e4cb93; }
+.midias > .m-cinema :is(h2, a, p) { color: #f4eddc; }
+/* ouvir: pauta */
+.midias > .m-musica { background: repeating-linear-gradient(180deg, transparent 0 9px, color-mix(in srgb, var(--ouro-texto) 45%, transparent) 9px 10px) top / 100% 50px no-repeat, var(--superficie); padding-top: 62px; }
+/* contemplar: moldura de galeria */
+.midias > .m-pintura { border: 12px solid #8a6b32; outline: 1px solid #c9aa69; outline-offset: -20px; box-shadow: inset 0 0 0 4px var(--papel), inset 0 0 0 6px #8a6b32; padding: 30px 34px 34px; }
+/* mestres: pergaminho enrolado */
+.midias > .m-cursos { border-width: 14px 1px; border-style: solid; border-color: var(--papel-2) var(--moldura); outline: 1px solid var(--moldura); }
+
+/* ---------- Mapa e genealogia: folha de atlas ---------- */
+.rota { isolation: isolate; }
+.rota::before { content: ""; position: absolute; z-index: -1; inset: 22%; background: var(--ouro-texto); opacity: .17; -webkit-mask: var(--orn-rosacea) center / contain no-repeat; mask: var(--orn-rosacea) center / contain no-repeat; }
+.vista[data-tela="mapa"] .rota:not(.pequena) { border: 1px solid var(--moldura); outline: 1px solid var(--moldura); outline-offset: 5px; background: radial-gradient(circle closest-side, var(--superficie) 96%, transparent 97%); }
+[data-ficha-rota] { border: 1px solid var(--moldura); outline: 1px solid var(--moldura); outline-offset: 4px; background: var(--superficie); padding: 18px 22px; }
+.gen-wrap { border: 1px solid var(--moldura); outline: 1px solid var(--moldura); outline-offset: 4px; margin-inline: 4px; }
+.gen-eixo { background: var(--papel-2); }
+.gen-linhas { background: repeating-linear-gradient(180deg, transparent 0 30px, color-mix(in srgb, var(--linha) 55%, transparent) 30px 31px); }
+.gen-detalhe { border-top: 3px double var(--moldura); padding-top: 20px; }
+.gen-detalhe h3 { border-bottom: 1px solid var(--moldura); padding-bottom: 4px; }
+.gen-rel { list-style: none; padding-left: 0; }
+.gen-rel > li { border-left: 3px solid var(--moldura); padding: 2px 0 2px 14px; margin-bottom: 14px; }
+.gen-rel p { margin: 2px 0 0; }
+.gen-datas { font-size: 1.3rem; color: var(--vinho); }
+
+/* ---------- Avaliações: chancelaria, sem jogo ---------- */
+.balanco { margin: 0 0 30px; }
+.balanco dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 12px; }
+.balanco dl > div { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; padding: 18px 8px 14px; background: var(--superficie); border: 1px solid var(--moldura); border-radius: 50% 50% 0 0 / 30px 30px 0 0; }
+.balanco dd { margin: 0; font: 600 2.6rem/1.1 var(--f-titulo); }
+.balanco dt { font: .92rem/1.3 var(--f-ui); color: var(--tinta-2); }
+.balanco .b-ok dd { color: var(--ok); }
+.balanco .b-rever dd { color: var(--vinho); }
+.balanco progress { display: block; width: 100%; height: 8px; accent-color: var(--ok); }
+.painel-revisao { border: 1px solid var(--moldura); border-top: 6px solid var(--vinho); }
+.lista-aval a { border-top: 0; border: 1px solid var(--linha) !important; border-left: 6px solid var(--vinho) !important; margin-bottom: 8px; background: var(--superficie) !important; padding: 14px 18px; }
+.lista-aval a:has(.chip.ok) { border-left-color: var(--ok) !important; }
+.lista-aval .chip { border: 3px double currentColor; border-radius: 50%; min-width: 4.6em; aspect-ratio: 1; display: grid; place-items: center; text-align: center; grid-row: 1 / 3; align-self: center; font-weight: 600; }
+
+/* ---------- Caderno: fólios com margem ---------- */
+.vista[data-alvo="caderno"] { grid-template-columns: minmax(0, 1fr) auto; }
+.indice-caderno { border-top: 3px solid var(--moldura); padding-top: 6px; }
+.indice-caderno h2 { font-size: 1.3rem; margin: 10px 0 4px; }
+.indice-caderno ul { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.indice-caderno :is(button, a) { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 6px 14px; background: var(--superficie); border: 1px solid var(--linha); color: var(--tinta); font: 500 .95rem/1.2 var(--f-ui); text-decoration: none; cursor: pointer; }
+.indice-caderno button[aria-pressed="true"] { background: var(--vinho-suave); border-color: var(--vinho); }
+.indice-caderno span { color: var(--tinta-2); }
+.lista-notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 20px; }
+.lista-notas li { max-width: none; }
+.lista-notas a { height: 100%; border: 1px solid var(--moldura) !important; padding: 18px 20px 20px 52px !important; background: linear-gradient(90deg, transparent 36px, color-mix(in srgb, var(--vinho) 55%, transparent) 36px 37px, transparent 37px 40px, color-mix(in srgb, var(--vinho) 55%, transparent) 40px 41px, transparent 41px), repeating-linear-gradient(180deg, transparent 0 29px, color-mix(in srgb, var(--linha) 60%, transparent) 29px 30px), var(--superficie) !important; }
+.lista-notas strong { display: block; font: 600 1.45rem/1.2 var(--f-titulo); color: var(--vinho); }
+.lista-notas p { line-height: 30px; font-family: var(--f-texto); }
+.vazio { border: 1px solid var(--moldura); outline: 1px solid var(--moldura); outline-offset: 4px; background: var(--superficie); padding: 22px 26px; }
+.form-nota { background: var(--superficie); border: 1px solid var(--moldura); padding: 20px clamp(14px, 4vw, 44px); }
+.form-nota textarea { font: 1.15rem/30px var(--f-texto); background: repeating-linear-gradient(180deg, transparent 0 29px, var(--linha) 29px 30px) local, var(--superficie); }
+
+/* ---------- Canto ornamentado nas peças principais ---------- */
+.indicadores, [data-ficha-rota], .painel-revisao, .gen-wrap { position: relative; }
+[data-ficha-rota]::before, .painel-revisao::before { content: ""; display: block !important; position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; transform: scaleX(-1); background: var(--ouro-texto); -webkit-mask: var(--orn-canto) center / contain no-repeat; mask: var(--orn-canto) center / contain no-repeat; pointer-events: none; }
+
+/* ---------- Tema escuro: profundidade e ouro mais vivo ---------- */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --moldura: #8a7444; --ornamento: #d8b872; } }
+:root[data-theme="dark"] { --moldura: #8a7444; --ornamento: #d8b872; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background: radial-gradient(1200px 700px at 50% 0, #18213a, transparent 70%) no-repeat, var(--papel); } }
+:root[data-theme="dark"] body { background: radial-gradient(1200px 700px at 50% 0, #18213a, transparent 70%) no-repeat, var(--papel); }
+
+/* ---------- Celular: cabeçalho curto, ação antes da explicação ---------- */
+@media (max-width: 820px) {
+  .vista:has(> .santos-aba) > .cab { padding: 14px 0 26px; }
+  .vista:has(> .santos-aba) > .cab h1 { font-size: 1.85rem; line-height: 1.08; }
+  .vista:has(> .santos-aba) > .cab .sub { font-size: 1rem; line-height: 1.35; margin: 0; }
+  .vista:has(> .santos-aba) > .cab::after { display: none; }
+  .vista:has(> .santos-aba)::before, .vista:has(> .santos-aba)::after { margin-bottom: 16px; }
+  .vista:has(> .santos-aba)::after { margin-bottom: -5px; }
+  .patrono, .vista[data-tela="painel"] .santos-aba .patrono { width: 74px; margin-bottom: 14px; }
+  .patrono-nome { font-size: .95rem; }
+  .vista[data-tela="painel"] > .painel-cab { padding-block: 12px 24px; }
+  .balanco dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .midias { grid-template-columns: minmax(0, 1fr); }
+  .lista-aval .chip { grid-row: 2; }
+}
+@media (max-width: 620px) {
+  /* a descrição longa fica a um toque: três linhas bastam para situar */
+  .vista:has(> .santos-aba):not([data-tela="painel"]) > .cab .sub { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+@media print { .topo::before, .portico::after, .vista::before, .vista::after, .balanco, .indice-caderno { display: none !important; } }
+
+/* Cabeçalhos claros: o botão principal continua institucional e o friso ganha cor de ornamento. */
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="autores"], [data-tela="simbolos"], [data-tela="idiomas"], [data-tela="area"], [data-tela="ideia"], [data-tela="caderno"], [data-tela="plano"], [data-tela="revisar"], [data-tela="cartoes"]) .btn.primario { background: #142039; border-color: #142039; color: #f4eddc; }
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="autores"], [data-tela="simbolos"], [data-tela="idiomas"], [data-tela="area"], [data-tela="ideia"], [data-tela="caderno"], [data-tela="plano"], [data-tela="revisar"], [data-tela="cartoes"]) > .cab .btn:not(.primario) { background: transparent; border-color: var(--tinta-2); color: var(--tinta); }
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="autores"], [data-tela="simbolos"], [data-tela="idiomas"], [data-tela="area"], [data-tela="ideia"], [data-tela="caderno"], [data-tela="plano"], [data-tela="revisar"], [data-tela="cartoes"]):has(> .santos-aba)::after { background: var(--ornamento); }
+.escadaria ol > .feito a { padding-bottom: 16px; }
+.btn.primario { outline-color: var(--ouro); }
+.vista:is([data-tela="mapa"], [data-tela="genealogia"], [data-tela="atlas"], [data-tela="caderno"]) .btn.primario { border-color: var(--ouro); }
+@media (max-width: 620px) { .vista:has(> .santos-aba):not([data-tela="painel"]) > .cab .meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+.gen-barra.sel .gen-rot { background: #142039; }

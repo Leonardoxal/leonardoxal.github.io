@@ -1,0 +1,121 @@
+/* Acabamento final (D.4). Vem depois de d3.css.
+   Ornamentos: amostra gratuita "Medieval Vectors" (MIKS), fornecida pelo proprietário e usada com a autorização dele
+   (créditos em img/vetores/CREDITOS.md). Cada peça é só máscara: a cor vem das variáveis do tema, como nos ornamentos originais. */
+:root {
+  --vet-rosacea: url("../img/vetores/rosacea.webp");
+  --vet-entrelacado: url("../img/vetores/entrelacado.webp");
+  --vet-rinceau: url("../img/vetores/rinceau.webp");
+  --vet-chave: url("../img/vetores/chave.webp");
+  --vet-cruz: url("../img/vetores/cruz-florida.webp");
+  --vet-moldura: url("../img/vetores/moldura.webp");
+  --vet-janela: url("../img/vetores/janela.webp");
+  --vet-ferragem: url("../img/vetores/ferragem.webp");
+  --vet-arcada: url("../img/vetores/arcada.webp");
+}
+
+/* ---------- Cabeçalhos com santo: a marca d'água de cada função ---------- */
+.vista:is([data-tela="biblioteca"], [data-tela="mediateca"], [data-tela="trilha"], [data-tela="avaliacoes"], [data-tela="escada"], [data-tela="estudar"]) { --motivo: var(--vet-rosacea); }
+.vista[data-tela="genealogia"] { --motivo: var(--vet-entrelacado); }
+.vista[data-tela="caderno"] { --motivo: var(--vet-rinceau); }
+.vista[data-tela="busca"] { --motivo: var(--vet-chave); }
+.vista[data-tela="simbolos"] { --motivo: var(--vet-cruz); }
+.vista[data-tela="integradores"] { --motivo: var(--vet-moldura); }
+.vista:is([data-tela="plano"], [data-tela="periodos"]) { --motivo: var(--vet-janela); }
+.vista:has(> .santos-aba) > .cab::after { width: 280px; height: 280px; opacity: .2; }
+/* chave e cruz são silhuetas cheias: pesam mais que os traços, então ficam mais apagadas */
+.vista:is([data-tela="busca"], [data-tela="simbolos"]) > .cab::after { opacity: .09; width: 220px; height: 220px; }
+.retabulo::before { -webkit-mask-image: var(--vet-rosacea); mask-image: var(--vet-rosacea); opacity: .13; }
+
+/* ---------- Páginas de detalhe (sem faixa): arcada gótica sob o título ---------- */
+.vista:not(:has(> .santos-aba)):is([data-tela="estudar"], [data-tela="epocas"], [data-tela="epoca"], [data-tela="mod"], [data-tela="aval"], [data-tela="livro"], [data-tela="conceito"], [data-tela="integrador"], [data-tela="periodo"], [data-tela="obra"], [data-tela="nota"], [data-tela="ideia"], [data-tela="simbolo"], [data-tela="disciplina"], [data-tela="revisar"], [data-tela="cartoes"]) > .cab::after {
+  content: ""; display: block; width: 168px; height: 34px; margin-top: 20px; background: var(--ouro-texto); opacity: .42;
+  -webkit-mask: var(--vet-arcada) left center / contain no-repeat; mask: var(--vet-arcada) left center / contain no-repeat; }
+
+/* ---------- Fim da aula: ferragem antes dos critérios para avançar ---------- */
+.vista[data-tela="aula"] .concluir { position: relative; }
+.vista[data-tela="aula"] .concluir::before { content: ""; position: absolute; left: 50%; top: calc(-1 * clamp(56px, 7vw, 88px) / 2 - 30px); width: 92px; height: 62px; transform: translateX(-50%); background: var(--ouro-texto); opacity: .7;
+  -webkit-mask: var(--vet-ferragem) center / contain no-repeat; mask: var(--vet-ferragem) center / contain no-repeat; }
+body.foco .vista[data-tela="aula"] .concluir::before { opacity: .45; }
+
+/* ---------- "Voltar à aula": marcador de leitura, não caixa genérica ---------- */
+.retorno a { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 14px; background: var(--faixa); color: var(--faixa-tinta, #f4eddc);
+  border: 1px solid color-mix(in srgb, var(--ouro) 60%, transparent); border-left: 3px solid var(--ouro); text-decoration: none; box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
+.retorno a::before { content: ""; flex: none; width: 16px; height: 16px; background: var(--ouro-claro); -webkit-mask: var(--orn-florao) center / contain no-repeat; mask: var(--orn-florao) center / contain no-repeat; }
+.retorno a:hover { background: var(--faixa-2, var(--faixa)); color: #fff; border-color: var(--ouro-claro); }
+.retorno a:focus-visible { outline: 3px solid var(--ouro-claro); outline-offset: 3px; }
+
+/* ---------- Provas e avaliações: a mesma forma dos exercícios da aula ---------- */
+.vista[data-tela="aval"] .quiz .item { border: 0; border-top: 1px solid var(--borda); padding: 20px 0 8px; margin: 0; }
+.vista[data-tela="aval"] .quiz .item > legend { float: left; width: 100%; padding: 0 0 12px; font: 600 1.15rem/1.4 var(--f-titulo); color: var(--texto); }
+.vista[data-tela="aval"] .quiz .opcao { clear: left; display: flex; gap: 12px; align-items: baseline; padding: 8px 10px; margin: 0 -10px; font: 1.06rem/1.45 var(--f-texto); cursor: pointer; }
+.vista[data-tela="aval"] .quiz .opcao:hover { background: color-mix(in srgb, var(--ouro) 12%, transparent); }
+.vista[data-tela="aval"] .quiz .opcao input { accent-color: var(--acao); transform: translateY(1px); }
+.vista[data-tela="aval"] .quiz textarea { width: 100%; font: 1.05rem/1.5 var(--f-texto); }
+
+@media (max-width: 620px) {
+  .vista:not(:has(> .santos-aba)) > .cab::after { width: 150px; height: 36px; margin-top: 12px; }
+  .vista[data-tela="aula"] .concluir::before { width: 72px; height: 48px; }
+}
+
+/* ======================= D.5: acabamento (sem nova proposta visual) ======================= */
+
+/* "Voltar à aula" nas avaliações: só o rótulo curto, para não cobrir alternativas e campos.
+   O título continua no nome acessível e no title. */
+body:has(.vista[data-tela="aval"]) .retorno-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body:has(.vista[data-tela="aval"]) .retorno { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Busca: cabeçalho enxuto, o campo de pesquisa sobe */
+.vista[data-tela="busca"] > .cab { padding-block: 22px 44px; }
+.vista[data-tela="busca"] .patrono { width: 116px; margin-bottom: 40px; }
+.vista[data-tela="busca"] .filtros input[type="search"] { font-size: 1.15rem; min-height: 52px; }
+
+/* Filtros da Genealogia e do Atlas: painel com fio de ouro; o controle principal à frente, o secundário recuado */
+.vista:is([data-tela="genealogia"], [data-tela="atlas"], [data-tela="busca"]) .filtros { background: var(--papel-2); border-top: 2px solid var(--ouro); padding: 16px 18px 12px; }
+.vista:is([data-tela="genealogia"], [data-tela="atlas"]) .filtros select, .vista[data-tela="atlas"] .filtros input { font-size: 1.05rem; }
+.vista[data-tela="genealogia"] .mais-filtros { border-top: 1px solid var(--linha); margin-top: 4px; }
+.vista[data-tela="genealogia"] .mais-filtros > summary { font: 600 .92rem/1.4 var(--f-ui); color: var(--tinta-2); }
+.vista[data-tela="genealogia"] .mais-filtros[open] > summary { color: var(--tinta); }
+.vista[data-tela="genealogia"] .gen-filtros ~ p { font-size: .92rem; color: var(--tinta-2); max-width: 46rem; }
+
+/* Plano de estudos: cada formulário vira um quadro; dias e ação separados dos números */
+.vista[data-tela="plano"] :is(.form-plano, .form-sessao) { background: var(--papel-2); border-top: 2px solid var(--ouro); padding: 16px 18px; align-items: end; }
+.vista[data-tela="plano"] .form-plano .dias { border: 0; border-top: 1px solid var(--linha); border-radius: 0; padding: 10px 0 0; margin: 4px 0 0; }
+.vista[data-tela="plano"] :is(.form-plano, .form-sessao) > .btn.primario { grid-column: 1 / -1; }
+
+@media (max-width: 620px) {
+  /* Marcador de retorno: pastilha curta à direita, longe do início das linhas; some enquanto se digita */
+  .retorno { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
+  .retorno a { min-height: 44px; padding: 8px 14px 8px 12px; font-size: .95rem; }
+  .retorno-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus) .retorno { display: none; }
+
+  /* Busca: santo em miniatura ao lado do título */
+  .vista[data-tela="busca"] > .cab { padding-block: 12px 18px; }
+  .vista[data-tela="busca"] > .santos-aba { padding-top: 10px; }
+  .vista[data-tela="busca"] .patrono { width: 64px; margin-bottom: 26px; }
+  .vista[data-tela="busca"] .patrono-nome { font-size: .8rem; }
+  .vista[data-tela="busca"] .patrono-rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* o nome do santo continua abrindo o "por que" */
+  .vista[data-tela="busca"] .filtros { padding: 12px 14px; }
+
+  /* Plano: os dois santos lado a lado, em vez de empilhados */
+  .vista[data-tela="plano"] > .santos-aba { flex-direction: row; gap: 10px; }
+  .vista[data-tela="plano"] .patrono { width: 64px; }
+  .vista[data-tela="plano"] .patrono-nome { font-size: .82rem; }
+  .vista[data-tela="plano"] .patrono-rot { font-size: .74rem; }
+
+  /* Aula: ferramentas em duas colunas, legenda da evidência recolhida e sumário fixo no topo enquanto se lê */
+  .vista[data-tela="aula"] .acoes-aula { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .vista[data-tela="aula"] .acoes-aula .btn { font-size: .9rem; min-height: 44px; margin: 0; }
+  .vista[data-tela="aula"] .acoes-aula .grupo-fonte { display: flex; gap: 10px; }
+  .vista[data-tela="aula"] .acoes-aula .grupo-fonte .btn { flex: 1; }
+  .vista[data-tela="aula"] .evidencia > span { display: none; }
+  body:not(.foco) .vista[data-tela="aula"] .aula > .lateral { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: start; gap: 0 18px; margin: 0 -16px; padding: 0 16px; background: var(--papel); border-top: 3px solid var(--ouro); border-bottom: 1px solid var(--linha); }
+  body:not(.foco) .vista[data-tela="aula"] .aula > .lateral > * { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+  body:not(.foco) .vista[data-tela="aula"] .aula > .lateral > :is(:has(> details[open]), details[open]) { flex-basis: 100%; order: -1; }
+  body:not(.foco) .vista[data-tela="aula"] .aula > .lateral summary { min-height: 44px; padding: 12px 0 8px; margin: 0; line-height: 1.3; }
+  body:not(.foco) .vista[data-tela="aula"] .aula > .lateral :is(ol, details[open] > :not(summary)) { max-height: 55dvh; overflow: auto; }
+  .vista[data-tela="aula"] .aula > section { scroll-margin-top: 60px; }
+}
+/* o espaço entre o florão e o texto não pode separar "Voltar à aula" do título */
+.retorno a { gap: 0; }
+.retorno a::before { margin-right: 10px; }

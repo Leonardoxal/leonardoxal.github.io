@@ -1,0 +1,9 @@
+/* Proposta D na impressão: texto preto em papel branco, sem faixas, retratos de navegação ou barra inferior. */
+:root, :root[data-theme] { --papel: #fff; --papel-2: #fff; --superficie: #fff; --tinta: #101114; --tinta-2: #363a40; --vinho: #641e2d; --azul: #142039; --faixa: #fff; --faixa-tinta: #101114; --faixa-tinta-2: #363a40; --ouro-claro: #6f5626; --ouro-texto: #6f5626; color-scheme: light; }
+body { padding-bottom: 0; font-size: 11.5pt; }
+.nav, .santos-aba, .patrono-aula, .etapas-regua, .rota, .estante, .saidas { display: none !important; }
+.vista:has(> .santos-aba) { display: block; }
+.vista:has(> .santos-aba)::before { display: none; }
+.portico { box-shadow: none; clip-path: none; }
+.aula .cab { padding-right: 0; min-height: 0; }
+.aula #s2 > p:first-of-type::first-letter { color: #641e2d; background: none; }
