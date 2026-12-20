@@ -9,7 +9,7 @@ import { esc } from './ui.js';
 const FOCO = {
   justino: '50% 0', 'tomas-aquino': '42% 8%', beda: '42% 0', 'francisco-xavier': '42% 12%', 'vicente-paulo': '50% 26%',
   jose: '46% 14%', 'joao-damasceno': '52% 12%', 'alberto-magno': '52% 8%', 'francisco-sales': '50% 22%', 'tomas-more': '64% 12%',
-  jeronimo: '78% 0', 'jose-cupertino': '30% 0',
+  jeronimo: '78% 0', 'jose-cupertino': '30% 0', 'teresa-avila': '38% 0',
 };
 
 /** Retrato do santo numa janela ogival com cercadura dourada. Decorativo: o nome vem sempre escrito ao lado. */

@@ -36,6 +36,11 @@ export const SANTOS = {
     fonte: { rotulo: 'Bento XVI, audiência geral de 3 de março de 2010', url: AUD(2010, '20100303') },
     livros: ['boaventura-itinerario'],
   },
+  'teresa-avila': {
+    nome: 'Santa Teresa de Ávila', datas: '1515–1582', imagem: 'Peter Paul Rubens 138.jpg', licenca: 'Domínio público', autorImagem: 'Peter Paul Rubens',
+    resumo: 'Reformadora do Carmelo e doutora da Igreja. No Caminho de Perfeição, compara a oração a uma partida de xadrez: quem não sabe dispor as peças não saberá dar mate.',
+    fonte: { rotulo: 'Bento XVI, audiência geral de 2 de fevereiro de 2011', url: AUD(2011, '20110202') },
+  },
   'joao-climaco': {
     nome: 'São João Clímaco', datas: 'século VII', imagem: 'Lestvichnik.jpg', licenca: 'Domínio público',
     resumo: 'Monge e abade do Sinai. Sua obra, A Escada (Klímax), descreve a vida espiritual como uma subida em trinta degraus, cada um apoiado no anterior.',
@@ -149,6 +154,9 @@ export const SANTOS_DAS_ABAS = {
     { santo: 'bento', natureza: 'tematica', motivo: 'A Regra dá ao dia horários fixos de oração, leitura e trabalho: o cronômetro e as sessões registram esse ritmo de estudo.' },
   ],
   simbolos: [{ santo: 'joao-damasceno', natureza: 'tematica', motivo: 'Fundamentou teologicamente o uso das imagens sagradas: o laboratório estuda signos e símbolos com fontes, como ele fez. (Mesmo santo da área de Simbologia, pelo mesmo motivo.)' }],
+  ludoteca: [{ santo: 'tomas-aquino', natureza: 'tematica', motivo: 'Na Suma Teológica (II-II, q. 168, a. 2), ensina que a alma precisa do repouso do jogo e que há uma virtude para lhe dar a medida.' }],
+  'ludoteca-xadrez': [{ santo: 'teresa-avila', natureza: 'tematica', motivo: 'No Caminho de Perfeição (cap. XVI), usa o xadrez como imagem da vida de oração. Ela mesma lembra que esse jogo não se praticava no seu convento. A escolha é temática, não uma patronagem declarada.' }],
+  'ludoteca-poker': [{ santo: 'francisco-sales', natureza: 'tematica', motivo: 'Na Introdução à Vida Devota, aprova os jogos de habilidade com moderação e condena cartas e dados, em que a sorte vence o mérito. Está aqui como advertência: por isso esta escola não tem apostas e avalia decisões.' }],
   busca: [{ santo: 'antonio-padua', natureza: 'devocao', motivo: 'A devoção popular o invoca para encontrar o que se perdeu; a busca encontra aulas, livros, conceitos e autores.' }],
 };
 

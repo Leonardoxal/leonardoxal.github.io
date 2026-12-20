@@ -17,10 +17,11 @@ let termosNasAulas = null;
 let termosDaConsulta = null;
 let montandoIndice = null;
 async function montarIndice() {
-  const [{ todasAulas }, buscaAulas, { CONCEITOS }, { AUTORES }, { MOVIMENTOS }, { NOS }, { SIMBOLOS }, { DISCIPLINAS }, { OBRAS_BUSCA }, { CATEGORIAS }, { IDIOMAS }, { EPOCAS }, { INTEGRADORES }] = await Promise.all([
+  const [{ todasAulas }, buscaAulas, { CONCEITOS }, { AUTORES }, { MOVIMENTOS }, { NOS }, { SIMBOLOS }, { DISCIPLINAS }, { OBRAS_BUSCA }, { CATEGORIAS }, { IDIOMAS }, { EPOCAS }, { INTEGRADORES }, xadrez, poker] = await Promise.all([
     import('./data/curriculo.js'), import('./busca-aulas.js'), import('./data/conceitos.js'), import('./data/autores.js'),
     import('./data/genealogia.js'), import('./data/arvore.js'), import('./data/simbolos.js'), import('./data/disciplinas.js'),
     import('./data/indice-busca.js'), import('./data/categorias-obras.js'), import('./data/idiomas.js'), import('./data/epocas.js'), import('./data/integradores.js'),
+    import('./ludoteca/xadrez/curriculo.js'), import('./ludoteca/poker/curriculo.js'),
   ]);
   ({ termosNasAulas, termosDaConsulta } = buscaAulas);
   return [
@@ -36,6 +37,8 @@ async function montarIndice() {
     ...OBRAS_BUSCA.map(([id, categoria, titulo, criador, temas]) => ({ tipo: CATEGORIAS[categoria], href: `obra-${id}`, titulo: `${titulo} — ${criador}`, texto: temas })),
     ...IDIOMAS.map((l) => ({ tipo: 'Idioma', href: 'idiomas', titulo: l.nome, texto: `${l.porque} ${l.alvos.join(' ')}` })),
     ...EPOCAS.map((e) => ({ tipo: 'Época', href: `epoca-${e.id}`, titulo: e.titulo, texto: `${e.anos} ${e.apresentacao}` })),
+    ...[['xadrez', 'Xadrez', xadrez], ['poker', 'Poker', poker]].flatMap(([id, nome, c]) => [{ tipo: 'Ludoteca', href: `ludoteca-${id}`, titulo: nome, texto: 'jogo jogar aprender' },
+      ...c.NIVEIS.flatMap((n) => n.aulas.map((a) => ({ tipo: 'Ludoteca', href: `ludoteca-${id}.aula.${a.id}`, titulo: `${nome}: ${a.titulo}`, texto: `${a.resumo} ${a.objetivos.join(' ')}` })))]),
     ...INTEGRADORES.map((m) => ({ tipo: 'Integrador', href: `integrador-${m.id}`, titulo: m.titulo, texto: `${m.descricao} ${m.pergunta}` })),
   ];
 }
@@ -80,8 +83,8 @@ busca.ligar = (root, ctx) => {
 // Cada rota aponta para [arquivo em views/, exportação]: o módulo da tela só é baixado quando ela é aberta.
 // o painel também é sob demanda: as outras rotas não avaliam a grade, os períodos e as épocas na abertura;
 // a pré-carga do index.html (scripts/gerar-precarga.mjs) já baixa o painel, que é a rota padrão
-const ROTAS = { painel: ['painel', 'painel'], busca, estudar: ['estudar', 'estudar'], epocas: ['epocas', 'epocas'], mapa: ['arvore', 'arvore'], escada: ['mapa', 'escada'], simbolos: ['simbolos', 'simbolos'], curso: ['curso', 'curso'], biblioteca: ['mediateca', 'mediateca'], trilha: ['biblioteca', 'biblioteca'], caderno: ['caderno', 'caderno'], avaliacoes: ['avaliacoes', 'avaliacoes'], revisar: ['avaliacoes', 'revisar'], cartoes: ['avaliacoes', 'cartoes'], atlas: ['atlas', 'atlas'], autores: ['atlas', 'autores'], genealogia: ['genealogia', 'genealogia'], plano: ['plano', 'plano'], periodos: ['periodos', 'periodos'], integradores: ['integradores', 'integradores'], mediateca: ['mediateca', 'mediateca'], idiomas: ['idiomas', 'idiomas'], entrar: ['entrar', 'entrar'] };
-const PREFIXOS = { 'epoca-': ['epocas', 'epoca'], 'periodo-': ['periodos', 'periodo'], 'integrador-': ['integradores', 'integrador'], 'obra-': ['mediateca', 'obra'], 'mediateca-': ['mediateca', 'mediateca'], 'mod-': ['curso', 'modulo'], 'aula-': ['curso', 'aula'], 'livro-': ['biblioteca', 'livro'], 'ler-': ['leitor', 'leitor'], 'nota-': ['caderno', 'nota'], 'aval-': ['avaliacoes', 'avaliacao'], 'conceito-': ['atlas', 'conceito'], 'ideia-': ['genealogia', 'genealogia'], 'area-': ['arvore', 'arvore'], 'disciplina-': ['disciplina', 'disciplina'], 'simbolo-': ['simbolos', 'simbolos'] };
+const ROTAS = { painel: ['painel', 'painel'], busca, estudar: ['estudar', 'estudar'], epocas: ['epocas', 'epocas'], mapa: ['arvore', 'arvore'], escada: ['mapa', 'escada'], simbolos: ['simbolos', 'simbolos'], curso: ['curso', 'curso'], biblioteca: ['mediateca', 'mediateca'], trilha: ['biblioteca', 'biblioteca'], caderno: ['caderno', 'caderno'], avaliacoes: ['avaliacoes', 'avaliacoes'], revisar: ['avaliacoes', 'revisar'], cartoes: ['avaliacoes', 'cartoes'], atlas: ['atlas', 'atlas'], autores: ['atlas', 'autores'], genealogia: ['genealogia', 'genealogia'], plano: ['plano', 'plano'], periodos: ['periodos', 'periodos'], integradores: ['integradores', 'integradores'], mediateca: ['mediateca', 'mediateca'], idiomas: ['idiomas', 'idiomas'], entrar: ['entrar', 'entrar'], ludoteca: ['ludoteca', 'ludoteca'] };
+const PREFIXOS = { 'ludoteca-': ['ludoteca', 'ludoteca'], 'epoca-': ['epocas', 'epoca'], 'periodo-': ['periodos', 'periodo'], 'integrador-': ['integradores', 'integrador'], 'obra-': ['mediateca', 'obra'], 'mediateca-': ['mediateca', 'mediateca'], 'mod-': ['curso', 'modulo'], 'aula-': ['curso', 'aula'], 'livro-': ['biblioteca', 'livro'], 'ler-': ['leitor', 'leitor'], 'nota-': ['caderno', 'nota'], 'aval-': ['avaliacoes', 'avaliacao'], 'conceito-': ['atlas', 'conceito'], 'ideia-': ['genealogia', 'genealogia'], 'area-': ['arvore', 'arvore'], 'disciplina-': ['disciplina', 'disciplina'], 'simbolo-': ['simbolos', 'simbolos'] };
 const telas = new Map();
 // Telas com composição própria: views/composicao/<tela>.js reaproveita o HTML e os comportamentos de views/<tela>.js
 // e só muda a apresentação (cabeçalho com o santo, estante, escadaria, rota das áreas).
@@ -95,7 +98,7 @@ const ROTA_JR = /^(infantil|jogos|jogo|assistir|acompanhar|desenhar)(-|$)/;
 const SUBABAS = { atlas: [['atlas', 'Conceitos'], ['autores', 'Autores'], ['genealogia', 'Ideias'], ['simbolos', 'Símbolos']] };
 const subabasHTML = (token, secao) => (SUBABAS[secao] && SUBABAS[secao].some(([t]) => t === token)
   ? `<nav class="abas-mapa" aria-label="Seções do Atlas">${SUBABAS[secao].map(([t, r]) => `<a href="#${t}" ${t === token ? 'aria-current="page"' : ''}>${r}</a>`).join('')}</nav>` : '');
-const SECAO = { epocas: 'estudar', 'epoca-': 'estudar', trilha: 'biblioteca', 'mod-': 'estudar', 'aula-': 'estudar', 'livro-': 'biblioteca', 'ler-': 'biblioteca', 'nota-': 'caderno', 'aval-': 'avaliacoes', 'conceito-': 'atlas', 'ideia-': 'atlas', genealogia: 'atlas', simbolos: 'atlas', 'simbolo-': 'atlas', revisar: 'avaliacoes', cartoes: 'avaliacoes', autores: 'atlas', entrar: 'plano', periodos: 'plano', 'periodo-': 'plano', integradores: 'curso', 'integrador-': 'curso', 'mediateca-': 'biblioteca', 'obra-': 'biblioteca', idiomas: 'mapa', 'area-': 'mapa', 'disciplina-': 'mapa' };
+const SECAO = { 'ludoteca-': 'ludoteca', epocas: 'estudar', 'epoca-': 'estudar', trilha: 'biblioteca', 'mod-': 'estudar', 'aula-': 'estudar', 'livro-': 'biblioteca', 'ler-': 'biblioteca', 'nota-': 'caderno', 'aval-': 'avaliacoes', 'conceito-': 'atlas', 'ideia-': 'atlas', genealogia: 'atlas', simbolos: 'atlas', 'simbolo-': 'atlas', revisar: 'avaliacoes', cartoes: 'avaliacoes', autores: 'atlas', entrar: 'plano', periodos: 'plano', 'periodo-': 'plano', integradores: 'curso', 'integrador-': 'curso', 'mediateca-': 'biblioteca', 'obra-': 'biblioteca', idiomas: 'mapa', 'area-': 'mapa', 'disciplina-': 'mapa' };
 
 function resolver(token) {
   if (Object.hasOwn(ROTAS, token)) return { alvo: ROTAS[token], id: null, secao: SECAO[token] || token };
@@ -168,8 +171,9 @@ function render(opts = {}) {
     const html = view(ctx, id);
     // santo de referência só nas abas principais, logo depois do cabeçalho da página
     // o Curso e o Início compõem o seu santo dentro do próprio cabeçalho
+    // o portal de cada escola da Ludoteca também tem o seu santo
     // um ramo do mapa (area-…) é a mesma tela do mapa aberta num nó: conserva o cabeçalho com o santo do mapa
-    const santos = (id === null || token.startsWith('area-')) && token !== 'curso' && token !== 'painel' ? santosDaAba(token, secao) : '';
+    const santos = (id === null || token.startsWith('area-') || /^ludoteca-(xadrez|poker)$/.test(token)) && token !== 'curso' && token !== 'painel' ? santosDaAba(token, secao) : '';
     const fim = html.indexOf('</header>');
     const subabas = id === null ? subabasHTML(token, secao) : '';
     const extra = `${subabas}${santos ? `<div class="santos-aba">${santos}</div>` : ''}`;

@@ -1,0 +1,141 @@
+// Contagem, combinatória, estatística e simulação. `natureza` diz de onde vem cada número: exato, simulacao ou modelo.
+import { mc, numero } from '../../formas.js';
+
+const exato = { natureza: 'exato' };
+/** Conta declarada em notação comum; C(n, k) são as combinações. Os testes a refazem. */
+const conta = (f, margem) => ({ ...exato, margem, confere: { tipo: 'conta', f } });
+
+export default [
+  {
+    id: 'p-contagem', titulo: 'Contar antes de opinar', minutos: 30, area: 'probabilidade', prerequisitos: ['p-combinacoes'],
+    objetivos: ['Calcular uma probabilidade como casos favoráveis sobre casos possíveis.', 'Multiplicar chances de eventos em sequência.', 'Usar o complemento para “pelo menos um”.'],
+    teoria: [
+      { titulo: 'Casos favoráveis sobre possíveis', natureza: 'exato', texto: ['Se todos os casos são igualmente prováveis, a chance de um acontecimento é a fração dos casos em que ele ocorre. Um baralho tem 4 ases em 52 cartas: a chance de a primeira carta ser um ás é 4/52, cerca de 7,7%.', 'A condição “igualmente prováveis” importa. Dizer “ou ganho ou perco, logo 50%” conta dois resultados que não pesam o mesmo.'] },
+      { titulo: 'Em sequência, multiplique', natureza: 'exato', texto: ['A chance de receber dois ases é 4/52 × 3/51 = 0,45%, uma vez em 221. O segundo fator muda porque uma carta já saiu: os eventos não são independentes. Essa é a regra das cartas sem reposição, e vale em todo o jogo.'] },
+      { titulo: 'O complemento', natureza: 'exato', texto: ['“Pelo menos um” é quase sempre mais fácil pelo avesso. A chance de acertar ao menos uma de duas cartas é 1 menos a chance de errar as duas. Com nove outs no flop: 1 − (38/47 × 37/46) = 35%.', 'Somar 9/47 + 9/46 daria 38,7%, porque conta duas vezes os casos em que as duas cartas servem.'] },
+    ],
+    pratica: { titulo: 'Da carta à porcentagem', introducao: 'Você tem duas copas, e o flop traz outras duas.', passos: [{ mao: 'Ah 8h', mesa: 'Kh 5h 2c', texto: 'Cartas conhecidas: cinco. Desconhecidas: 47. Copas que restam: 13 − 4 = 9.' }, { mao: 'Ah 8h', mesa: 'Kh 5h 2c', texto: 'Chance de errar no turn: 38/47. Depois, de errar no river: 37/46.' }, { mao: 'Ah 8h', mesa: 'Kh 5h 2c', texto: 'Errar as duas: 0,809 × 0,804 = 0,650. Acertar ao menos uma: 35,0%.' }] },
+    erros: ['Tratar resultados desiguais como se tivessem a mesma chance.', 'Somar chances que se sobrepõem.', 'Achar que um flush “está devendo” depois de muitas falhas: o baralho é embaralhado de novo a cada mão.'],
+    resumo: 'Conte os casos, multiplique em sequência e use o complemento para “pelo menos um”.',
+    exercicios: [
+      numero('par-mao', 'Qual é a chance, em %, de receber um par qualquer nas duas cartas iniciais?', 5.9, '%', 'A segunda carta precisa repetir o valor da primeira: 3/51 = 5,9%.', conta('100 * 3 / 51', .2)),
+      numero('ases', 'Em quantas mãos, em média, se recebe uma vez o par de ases?', 221, 'mãos', '1 ÷ (4/52 × 3/51) = 221.', conta('1 / (4 / 52 * 3 / 51)', 1)),
+      numero('complemento', 'No flop você tem 8 outs. Qual é a chance de acertar ao menos um até o river, em %?', 31.5, '%', '1 − (39/47 × 38/46) = 31,5%.', conta('100 * (1 - 39 / 47 * 38 / 46)', .6)),
+      mc('memoria', 'Você errou cinco flushes seguidos. Na próxima vez em que tiver nove outs no turn, a chance será:', ['Maior, para compensar', 'A mesma de sempre', 'Menor, porque está em má fase', 'Impossível de calcular'], 1, 'Cada mão usa um baralho novo. As anteriores não mudam a conta.'),
+      mc('soma', 'Por que 9/47 + 9/46 não é a chance de completar o flush em duas cartas?', ['Porque conta duas vezes os casos em que as duas são do naipe', 'Porque faltam os ases', 'Porque o turn não vale', 'Porque a soma só vale no river'], 0, 'Os dois acontecimentos podem ocorrer juntos. O complemento evita a contagem dupla.'),
+    ],
+    reflexao: { pergunta: 'Alguém diz: “ou sai a carta, ou não sai; é meio a meio”. Responda com um exemplo que mostre o erro.', criterios: ['Distingui número de resultados de sua chance.', 'Dei um exemplo com números.', 'Evitei apelar só à autoridade da fórmula.'], modelo: 'Há dois resultados, mas não dois casos iguais. Com quatro outs e 46 cartas, há 4 casos em que sai e 42 em que não sai. Seria meio a meio se eu apostasse na cor da carta, com 23 de cada.' },
+    dominio: ['Calcular sem tabela a chance de acertar em uma e em duas cartas.', 'Reconhecer eventos dependentes.'],
+    fontes: ['chen', 'feller'],
+  },
+  {
+    id: 'p-combinatoria', titulo: 'Combinações e cartas bloqueadas', minutos: 35, area: 'probabilidade', prerequisitos: ['p-contagem', 'p-maos-iniciais'],
+    objetivos: ['Saber quantas combinações tem cada tipo de mão.', 'Recontar depois de ver cartas.', 'Usar a contagem para pesar possibilidades.'],
+    teoria: [
+      { titulo: 'As 1.326 mãos', natureza: 'exato', texto: ['Duas cartas entre 52 formam C(52, 2) = 1.326 combinações. Um par tem 6. Uma mão de dois valores diferentes tem 16: 4 do mesmo naipe e 12 de naipes diferentes.', 'Daí uma consequência pouco intuitiva: AK, com 16 combinações, é mais frequente do que AA e KK juntos, que somam 12.'] },
+      { titulo: 'O que você vê muda a conta', natureza: 'exato', texto: ['Cada carta visível, sua ou da mesa, some das mãos possíveis do adversário. Se você tem um ás, restam três: o par de ases cai de 6 combinações para 3, e AK de 16 para 12.', 'Chama-se a isso bloqueio. Um ás na mão reduz pela metade as vezes em que o adversário tem ases, sem que ele tenha feito nada.'] },
+      { titulo: 'Do número ao juízo', natureza: 'modelo', texto: ['Suponha que, pelas ações, o adversário só possa ter AA, KK ou AK. Antes de qualquer carta vista, são 6 + 6 + 16 = 28 combinações, e AK responde por 57%. Essa proporção é exata dentro da suposição; a suposição é que é discutível.', 'Separar as duas coisas é parte do método: a conta não conserta uma faixa mal imaginada.'] },
+    ],
+    pratica: { titulo: 'O efeito de um ás', introducao: 'Você tem A♠ Q♠. O adversário, muito cauteloso, só aumentaria de novo com AA, KK, QQ ou AK.', passos: [{ mao: 'As Qs', texto: 'Sem bloqueio seriam 6 + 6 + 6 + 16 = 34 combinações.' }, { mao: 'As Qs', texto: 'Com as suas cartas: AA 3, KK 6, QQ 3, AK 3 × 4 = 12. Total: 24.' }, { mao: 'As Qs', texto: 'AK passou a ser metade da faixa. Ainda assim, todas as mãos dela estão à sua frente: bloquear não é vencer.' }] },
+    erros: ['Tratar AA e AK como igualmente prováveis.', 'Esquecer de descontar as cartas da mesa.', 'Tomar a precisão da conta por certeza sobre a faixa.'],
+    resumo: 'Par, 6; naipes iguais, 4; naipes diferentes, 12. Desconte o que se vê, e lembre que a faixa é suposição.',
+    exercicios: [
+      numero('total', 'Quantas combinações diferentes de duas cartas existem?', 1326, 'combinações', 'C(52, 2) = 52 × 51 ÷ 2 = 1.326.', conta('C(52, 2)', 0)),
+      numero('ak', 'Você tem A♣ 9♣. Quantas combinações de AK o adversário ainda pode ter?', 12, 'combinações', 'Três ases e quatro reis: 3 × 4 = 12.', conta('3 * 4', 0)),
+      numero('trinca', 'A mesa mostra K♠ 8♦ 3♣ e você não tem nenhuma dessas cartas. Quantas combinações de trinca (KK, 88 ou 33) são possíveis?', 9, 'combinações', 'Três cartas restantes de cada valor: C(3, 2) = 3 por par, 9 no total.', conta('3 * C(3, 2)', 0)),
+      numero('peso', 'A faixa dele é AA, KK e AK, sem cartas vistas. Que parte dela, em %, é AK?', 57.1, '%', '16 ÷ 28 = 57,1%. É exato dentro da faixa suposta.', conta('100 * 16 / 28', .5)),
+      mc('bloqueio', 'Você pensa em blefar no river, e o flush de espadas é possível. Que carta na sua mão torna menos provável que ele tenha o flush máximo?', ['O ás de espadas', 'O ás de copas', 'Um par pequeno', 'Nenhuma carta muda isso'], 0, 'Com o ás de espadas na sua mão, ele não pode ter o flush com o ás.'),
+    ],
+    reflexao: { pergunta: 'A mesa mostra A♦ 7♣ 7♠ e o adversário aposta forte. Conte as combinações de AK, AQ, A7 e AA com que ele poderia estar, se você tem K♦ Q♦.', mao: 'Kd Qd', mesa: 'Ad 7c 7s', criterios: ['Descontei o ás da mesa e as minhas cartas.', 'Contei A7 com dois setes restantes.', 'Comentei se a faixa é plausível.'], modelo: 'Restam 3 ases, 3 reis, 3 damas, 2 setes. AK: 9. AQ: 9. A7: 3 × 2 = 6. AA: C(3, 2) = 3. Total 27. Um terço já tem full house. Se ele não aumentaria antes do flop com A7, retiro as 6, e o resto muda: a conta depende dessa decisão.' },
+    dominio: ['Contar qualquer mão depois do flop em poucos segundos.', 'Dizer em voz alta qual parte é conta e qual é suposição.'],
+    fontes: ['chen', 'acevedo'],
+  },
+  {
+    id: 'p-flops', titulo: 'O que o flop costuma trazer', minutos: 30, area: 'probabilidade', prerequisitos: ['p-combinatoria'],
+    objetivos: ['Conhecer as frequências básicas do flop.', 'Calcular uma delas sem tabela.', 'Ajustar as expectativas antes de ver as cartas.'],
+    teoria: [
+      { titulo: 'Dois terços das vezes, nada', natureza: 'exato', texto: ['Com duas cartas de valores diferentes, a chance de formar ao menos um par com elas no flop é 1 − C(44, 3)/C(50, 3) = 32,4%. Em cerca de duas a cada três vezes, uma mão como AK continua sem par.', 'Essa é a razão de a posição e o preço pesarem tanto: em geral ninguém acertou, e a disputa é sobre quem pode dizer que acertou.'] },
+      { titulo: 'Pares na mão', natureza: 'exato', texto: ['Com um par na mão, o flop traz ao menos mais uma carta do valor em 1 − C(48, 3)/C(50, 3) = 11,8% das vezes, cerca de uma em oito e meia. Pagar caro esperando a trinca só compensa se houver muito a ganhar depois.'] },
+      { titulo: 'Naipes e mesas', natureza: 'exato', texto: ['Com duas cartas do mesmo naipe, o flush já pronto no flop aparece em 0,84% das vezes; o projeto, com duas do naipe, em 10,9%.', 'Quanto à mesa: três naipes diferentes, 39,8%; três iguais, 5,2%; o resto, 55,1%, tem duas cartas do mesmo naipe. Cerca de 17% dos flops têm um par.'] },
+    ],
+    pratica: { titulo: 'Calcular em vez de decorar', introducao: 'De onde vem o número 11,8%? Você tem um par de setes.', passos: [{ mao: '7c 7d', texto: 'Restam 50 cartas, das quais duas são setes. Há C(50, 3) = 19.600 flops.' }, { mao: '7c 7d', texto: 'Flops sem nenhum sete: C(48, 3) = 17.296, ou 88,2%.' }, { mao: '7c 7d', mesa: '7h Kd 4s', texto: 'O complemento: 11,8%. Uma mesa como esta aparece cerca de uma vez em oito e meia.' }] },
+    erros: ['Esperar acertar o flop como regra.', 'Pagar aumentos grandes com pares pequenos contra quem tem poucas fichas.', 'Superestimar cartas do mesmo naipe.'],
+    resumo: 'Sem par na mão, acerta-se um terço dos flops; com par, a trinca vem uma vez em oito e meia.',
+    exercicios: [
+      numero('par', 'Com AK, qual é a chance, em %, de o flop trazer ao menos um ás ou um rei?', 32.4, '%', '1 − C(44, 3)/C(50, 3) = 32,4%.', conta('100 * (1 - C(44, 3) / C(50, 3))', .6)),
+      numero('trinca', 'Com um par na mão, qual é a chance, em %, de o flop trazer ao menos outra carta do valor?', 11.8, '%', '1 − C(48, 3)/C(50, 3) = 11,8%.', conta('100 * (1 - C(48, 3) / C(50, 3))', .5)),
+      numero('projeto', 'Com duas cartas de copas, qual é a chance, em %, de o flop trazer exatamente duas copas?', 10.9, '%', 'C(11, 2) × 39 ÷ C(50, 3) = 10,9%.', conta('100 * C(11, 2) * 39 / C(50, 3)', .5)),
+      numero('pareado', 'Que parte dos flops, em %, tem exatamente um par? Considere o baralho inteiro.', 16.9, '%', '13 × C(4, 2) × 48 ÷ C(52, 3) = 16,9%.', conta('100 * 13 * C(4, 2) * 48 / C(52, 3)', .6)),
+      mc('consequencia', 'O que decorre de quase ninguém acertar o flop?', ['Que se deve sempre blefar', 'Que iniciativa, posição e preço pesam mais do que esperar a carta', 'Que é melhor nunca jogar', 'Que o flop não importa'], 1, 'Se os dois costumam ficar sem par, conta quem age com mais informação e melhor preço. Isso não torna todo blefe bom.'),
+    ],
+    reflexao: { pergunta: 'Com 5♣ 5♦, pagar um aumento só para tentar a trinca: que condições precisam existir para isso valer a pena?', mao: '5c 5d', criterios: ['Usei a frequência de 11,8%.', 'Falei das fichas que restam atrás.', 'Considerei que nem toda trinca é paga.'], modelo: 'Acerto uma vez em oito e meia. Então, quando acertar, preciso ganhar em média bem mais de sete vezes e meia o que pago, já que às vezes ninguém me paga e às vezes perco com a trinca. Isso exige fichas sobrando dos dois lados e um adversário com mão forte o bastante para pagar.' },
+    dominio: ['Refazer as três contas principais sem tabela.', 'Estimar antes do flop quantas vezes se ficará sem nada.'],
+    fontes: ['chen', 'feller'],
+  },
+  {
+    id: 'p-variancia', titulo: 'Variância: o tamanho do acaso', minutos: 40, area: 'estatistica', prerequisitos: ['p-contagem', 'p-medida'], laboratorio: 'variancia',
+    objetivos: ['Distinguir média de dispersão.', 'Estimar quanto o resultado oscila em N mãos.', 'Aceitar sequências ruins sem concluir nada delas.'],
+    teoria: [
+      { titulo: 'Média e dispersão', natureza: 'exato', texto: ['Duas decisões podem ter o mesmo valor esperado e dispersões muito diferentes. Receber 10 fichas sempre, ou 100 uma vez em dez, tem média 10 nos dois casos. A variância mede o afastamento em torno da média; o desvio-padrão é a sua raiz, na unidade original.'] },
+      { titulo: 'A raiz de N', natureza: 'modelo', texto: ['Somando N resultados independentes, a média cresce com N e o desvio, com a raiz de N. Por isso o acaso domina no curto prazo e perde peso no longo.', 'Um exemplo suposto: vantagem de 5 big blinds e desvio de 90 a cada cem mãos. Em mil mãos, espera-se +50, com desvio de 90 × √10 ≈ 285. Em cem mil, +5.000, com desvio de cerca de 2.850.'] },
+      { titulo: 'Quantas vezes o melhor perde', natureza: 'modelo', texto: ['No mesmo exemplo, usando a curva normal como aproximação, a chance de estar no negativo é de 43% depois de mil mãos, 29% depois de dez mil e 4% depois de cem mil. Os números mudam com a vantagem e o desvio, mas a lição não: resultados curtos quase não informam.', 'É também um motivo para não fazer do poker um meio de vida. Mesmo quem decide bem passa por longos períodos ruins, e quem decide mal pode ser enganado por longos períodos bons.'] },
+    ],
+    pratica: { titulo: 'A mesma aposta, muitas vezes', introducao: 'Você paga 100 para disputar 300 com 40% de chance, sem mais apostas.', passos: [{ mao: 'Ah Th', mesa: '8h 5h 2c', texto: 'Valor esperado: 40% × 200 − 60% × 100 = +20 fichas por vez.' }, { mao: 'Ah Th', mesa: '8h 5h 2c', texto: 'Cada resultado é +200 ou −100. O desvio-padrão é 300 × √(0,4 × 0,6) ≈ 147 fichas: sete vezes a média.' }, { mao: 'Ah Th', mesa: '8h 5h 2c', texto: 'Em 25 repetições, a média é +500 e o desvio, 147 × 5 = 735. Terminar no prejuízo é comum, e a decisão continua boa.' }] },
+    erros: ['Julgar uma decisão pela última vez em que foi tomada.', 'Esperar que o azar seja compensado logo.', 'Tratar o modelo normal como descrição exata do jogo.'],
+    resumo: 'A média cresce com N; a oscilação, com a raiz de N. No curto prazo o acaso manda.',
+    exercicios: [
+      numero('raiz', 'O desvio é de 90 big blinds a cada cem mãos. Qual é o desvio, em big blinds, do total de 2.500 mãos?', 450, 'big blinds', 'São 25 blocos: 90 × √25 = 450.', conta('90 * Math.sqrt(25)', 1)),
+      numero('desvio', 'Uma aposta dá +100 ou −100 com a mesma chance. Qual é o desvio-padrão de uma só, em fichas?', 100, 'fichas', 'A média é 0, e os dois resultados se afastam 100 dela.', conta('Math.sqrt((100 ** 2 + 100 ** 2) / 2)', 0)),
+      numero('media', 'Você ganha 200 com chance de 40% e perde 100 com chance de 60%. Qual é o ganho médio total, em fichas, de 50 repetições?', 1000, 'fichas', '(0,4 × 200 − 0,6 × 100) × 50 = 20 × 50 = 1.000.', conta('50 * (.4 * 200 - .6 * 100)', 0)),
+      mc('amostra', 'Para reduzir à metade a incerteza da sua média por mão, você precisa de quantas vezes mais mãos?', ['Duas', 'Quatro', 'Oito', 'Dez'], 1, 'O erro da média cai com a raiz de N: dividir por dois exige quatro vezes mais dados.'),
+      mc('juizo', 'Um jogador perdeu em dez sessões seguidas. O que isso prova?', ['Que joga mal', 'Que tem azar e deve insistir', 'Pouco por si só: é preciso rever as decisões', 'Que o baralho está viciado'], 2, 'Dez sessões podem ser curtas demais para o resultado informar. As decisões, essas sim, podem ser examinadas uma a uma.'),
+    ],
+    reflexao: { pergunta: 'Use o laboratório desta aula com vantagem de 5 e desvio de 90 em dez mil mãos. Descreva o que viu e o que isso muda no seu modo de julgar uma semana de jogo.', criterios: ['Descrevi ao menos duas trajetórias diferentes.', 'Notei que todas têm a mesma média verdadeira.', 'Tirei uma consequência para a minha conduta.'], modelo: 'Com a mesma vantagem, umas linhas sobem quase sem parar e outras passam milhares de mãos abaixo de zero. Nada distingue os jogadores, só o acaso. Por isso uma semana não me diz se decidi bem: vou escolher três mãos e examinar as decisões.' },
+    dominio: ['Calcular o desvio de N blocos a partir do desvio de um.', 'Explicar a alguém por que o resultado curto engana.'],
+    fontes: ['chen', 'feller', 'tversky71'],
+  },
+  {
+    id: 'p-amostra', titulo: 'Quanto uma amostra permite afirmar', minutos: 45, area: 'estatistica', prerequisitos: ['p-variancia'],
+    objetivos: ['Pôr margem de erro numa frequência observada.', 'Comparar uma estatística com um valor de referência.', 'Evitar conclusões tiradas de poucas mãos.'],
+    teoria: [
+      { titulo: 'Frequência observada não é a verdadeira', natureza: 'modelo', texto: ['Você viu um adversário desistir 6 vezes em 10. A frequência dele pode ser 60%, mas pode ser 40% ou 80% sem que os dados estranhem. A margem aproximada de 95% é 1,96 × √(p(1 − p)/n): com p = 0,6 e n = 10, trinta pontos para cada lado.', 'Com cem observações ela cai para dez pontos; com mil, para três. A fórmula supõe observações independentes e falha com amostras muito pequenas ou frequências perto de 0 e 100%.'] },
+      { titulo: 'A lei dos pequenos números', texto: ['Tversky e Kahneman mostraram, em 1971, que até pessoas com formação em estatística esperam de amostras pequenas uma fidelidade que elas não têm. No jogo isso aparece como a certeza de “já conheço esse jogador” depois de uma dúzia de mãos.'] },
+      { titulo: 'Situações raras demoram a informar', natureza: 'exato', texto: ['Uma estatística só cresce quando a situação ocorre. Se alguém chega ao river e enfrenta uma aposta uma vez a cada vinte mãos, mil mãos dão só cinquenta observações, com margem de até 14 pontos.', 'Quanto mais específica a pergunta, menos dados há para respondê-la. Combine a observação com o que se sabe de jogadores em geral, como se fará na aula sobre atualizar crenças.'] },
+    ],
+    pratica: { titulo: 'Ele blefa demais?', introducao: 'Em 20 rivers mostrados, o adversário blefava em 9. A referência de equilíbrio para o tamanho que ele usa seria 33%.', passos: [{ mesa: 'Qs 9d 4c 2h 7s', texto: 'Frequência observada: 45%. Margem: 1,96 × √(0,45 × 0,55 ÷ 20) ≈ 22 pontos.' }, { mesa: 'Qs 9d 4c 2h 7s', texto: 'O intervalo vai de cerca de 23% a 67%. Os 33% cabem nele.' }, { mesa: 'Qs 9d 4c 2h 7s', texto: 'Conclusão honesta: há um indício, não uma prova. Pagar um pouco mais é razoável; pagar tudo, não.' }] },
+    erros: ['Dar a frequência sem o número de observações.', 'Escolher, depois de olhar, justamente a estatística que confirma o palpite.', 'Ignorar que só se veem as mãos que chegaram ao showdown.'],
+    resumo: 'Frequência sem tamanho de amostra não informa. Ponha margem, desconfie das situações raras e do que só aparece no showdown.',
+    exercicios: [
+      numero('margem', 'Frequência observada de 50% em 100 casos. Qual é a margem aproximada de 95%, em pontos percentuais?', 9.8, 'pontos', '1,96 × √(0,25 ÷ 100) = 9,8 pontos.', conta('196 * Math.sqrt(.25 / 100)', .4)),
+      numero('quantos', 'Com frequência perto de 50%, quantos casos são necessários para uma margem de 5 pontos? Arredonde.', 384, 'casos', '(1,96 ÷ 0,05)² × 0,25 = 384.', conta('(1.96 / .05) ** 2 * .25', 6)),
+      numero('raras', 'Uma situação ocorre uma vez em 25 mãos. Quantas mãos, em média, para observá-la 100 vezes?', 2500, 'mãos', '100 × 25 = 2.500.', conta('100 * 25', 0)),
+      mc('vies', 'Você só conhece as mãos que o adversário mostrou. Que distorção isso cria?', ['Nenhuma', 'Faltam os blefes que funcionaram, porque ninguém os pagou', 'Faltam as mãos fortes', 'As cartas mostradas são sempre falsas'], 1, 'O blefe bem-sucedido não chega ao showdown. A amostra não é um retrato fiel.'),
+      mc('escolha', 'Depois de olhar vinte estatísticas, você acha uma muito fora do normal. O mais prudente é:', ['Concluir que achou a falha dele', 'Lembrar que, em vinte medidas, alguma costuma parecer estranha por acaso, e colher mais dados', 'Ignorar todas', 'Jogar ao contrário dela'], 1, 'Procurar em muitos lugares aumenta a chance de achar uma estranheza casual.'),
+    ],
+    reflexao: { pergunta: 'Escolha uma crença que você tem sobre como alguém joga. Em quantas observações ela se apoia, e o que o faria abandoná-la?', criterios: ['Dei um número, mesmo aproximado.', 'Considerei que situações favoreciam a lembrança.', 'Disse que observação me faria mudar.'], modelo: 'Exemplo: “O Amador paga tudo”. Apoia-se em talvez oito mãos, das quais lembro as três em que blefei e perdi. Se nas próximas vinte apostas ele desistir em mais de metade, abandono a ideia.”' },
+    dominio: ['Acompanhar toda frequência com o número de casos e a margem.', 'Distinguir indício de prova ao falar de um adversário.'],
+    fontes: ['tversky71', 'chen'],
+  },
+  {
+    id: 'p-simulacao', titulo: 'Simular com honestidade', minutos: 40, area: 'estatistica', prerequisitos: ['p-amostra', 'p-faixas'], laboratorio: 'equidade',
+    objetivos: ['Explicar o método de Monte Carlo.', 'Distinguir contagem completa de amostra.', 'Saber o que uma simulação não responde.'],
+    teoria: [
+      { titulo: 'Quando dá para contar tudo', natureza: 'exato', texto: ['Com as duas mãos abertas e o turn na mesa, restam 44 cartas: basta testar todas. No flop são C(45, 2) = 990 pares. Antes do flop, C(48, 5) = 1.712.304 mesas, possível para um computador. O resultado é exato, sem margem.'] },
+      { titulo: 'Quando se sorteia', natureza: 'simulacao', texto: ['Contra faixas de mãos e vários adversários, o número de casos explode. O método de Monte Carlo sorteia cartas muitas vezes e conta. O erro cai com a raiz do número de sorteios: com 1.200, a margem de 95% é de até 2,8 pontos; com 10.000, de até 1 ponto.', 'É assim que este site estima a sua chance ao rever uma mão. Duas revisões da mesma mão podem diferir um pouco; isso é o método, não defeito.'] },
+      { titulo: 'O que a simulação não vê', natureza: 'modelo', texto: ['A chance de vencer no showdown não é o valor da mão. Ela supõe que todos chegam ao fim, sem apostas futuras, e que a faixa atribuída está certa. Uma mão com 35% que quase nunca pode pagar a próxima aposta vale menos do que esse número sugere.', 'A margem de erro mede só o acaso do sorteio. O erro da faixa suposta não aparece nela, e costuma ser maior.'] },
+    ],
+    pratica: { titulo: 'Contar 44 cartas', introducao: 'Todas as cartas abertas, falta o river.', passos: [{ mao: 'Ah Kh', mesa: 'Jh 7h 2c 3d', texto: 'O adversário mostra Q♠ Q♣. Você vence com nove copas, três ases e três reis: 15 cartas.' }, { mao: 'Ah Kh', mesa: 'Jh 7h 2c 3d', texto: 'São 52 − 8 = 44 cartas desconhecidas: 15 ÷ 44 = 34,1%. Nenhum sorteio foi necessário.' }, { mao: 'Ah Kh', mesa: 'Jh 7h 2c 3d', texto: 'Repare no divisor: 44, e não 46, porque agora se veem também as cartas dele.' }] },
+    erros: ['Citar uma estimativa com casas decimais que a amostra não sustenta.', 'Confundir chance no showdown com valor esperado.', 'Achar que mais sorteios corrigem uma faixa errada.'],
+    resumo: 'Conte quando puder, sorteie quando precisar, dê a margem e lembre que ela não cobre as suposições.',
+    exercicios: [
+      numero('turn', 'Você tem A♥ K♥, ele mostra Q♠ Q♣, e a mesa é J♥ 7♥ 2♣ 3♦. Qual é a sua chance exata, em %?', 34.1, '%', 'Nove copas, três ases e três reis: 15 ÷ 44 = 34,1%.', { ...exato, margem: .6, confere: { tipo: 'equidade', maos: ['Ah Kh', 'Qs Qc'], mesa: 'Jh 7h 2c 3d' } }),
+      numero('flop', 'Com as duas mãos e o flop abertos, quantos pares de turn e river são possíveis?', 990, 'pares', 'C(45, 2) = 990.', conta('C(45, 2)', 0)),
+      numero('erro', 'Uma simulação de 2.500 sorteios dá 50%. Qual é a margem de 95%, em pontos?', 2, 'pontos', '1,96 × √(0,25 ÷ 2.500) = 1,96.', conta('196 * Math.sqrt(.25 / 2500)', .15)),
+      mc('faixa', 'A simulação usou uma faixa larga demais para o adversário. Aumentar os sorteios de mil para um milhão:', ['Corrige o problema', 'Dá uma resposta mais precisa à pergunta errada', 'Piora a estimativa', 'Não muda a margem'], 1, 'O sorteio reduz o erro de amostragem, não o da suposição.'),
+      mc('duas', 'Duas revisões da mesma mão deram 41% e 43%. A explicação mais provável é:', ['Defeito no programa', 'A variação natural de uma estimativa por sorteio', 'O baralho mudou', 'A posição mudou'], 1, 'Com cerca de mil sorteios, dois pontos de diferença são esperados.'),
+    ],
+    reflexao: { pergunta: 'O site diz que a sua chance era de 38% e o preço, de 33%. Que perguntas você faz antes de concluir que pagar era certo?', criterios: ['Perguntei pela margem do sorteio.', 'Perguntei pela faixa suposta.', 'Perguntei pelas apostas que ainda viriam.'], modelo: 'A margem de uns 3 pontos cobre boa parte da diferença de 5. Que faixa foi atribuída? Se ele é cauteloso, a minha chance real é menor. E, se ainda não era o river, quantas vezes eu teria de desistir de uma aposta seguinte? Os 38% são um ponto de partida, não um veredito.' },
+    dominio: ['Dizer se um número é contagem, amostra ou modelo.', 'Enunciar as suposições de qualquer porcentagem que citar.'],
+    fontes: ['chen', 'feller'],
+  },
+];

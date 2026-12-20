@@ -1,0 +1,93 @@
+// Finais teóricos e estudos. Resultados teóricos conferidos em tablebase. `origem` indica o problema do banco aberto do Lichess (CC0).
+import { lance, mc } from '../../formas.js';
+
+export default [
+  {
+    id: 'x-finais-menores', titulo: 'Finais de bispo e de cavalo', minutos: 45, area: 'finais', prerequisitos: ['x-finais-peoes'],
+    objetivos: ['Saber quando o bispo é melhor que o cavalo, e quando não é.', 'Reconhecer o bispo de cor errada.', 'Entender a tendência ao empate com bispos de cores opostas.'],
+    teoria: [
+      { titulo: 'O bispo de cor errada', fen: '7k/8/5K2/7P/8/3B4/8/8 w - - 0 1', legenda: 'Bispo e peão a mais, e mesmo assim empate: o bispo não controla h8, que é escura.', texto: ['Com peão de torre, só se ganha se o bispo controlar a casa de promoção. Do contrário o rei defensor se instala no canto e nada o tira de lá: ou fica, ou é afogado.', 'Um motor sem tabelas de finais pode mostrar aqui uma grande vantagem. O resultado exato é empate. É um bom exemplo de por que o número não substitui o conhecimento.'] },
+      { titulo: 'Bispos de cores opostas', fen: '8/8/4k3/3b4/3P1K2/4B3/8/8 w - - 0 1', legenda: 'Um peão a mais, empate: cada bispo manda nas casas da sua cor.', texto: ['Quando os bispos andam em cores diferentes, um não pode disputar as casas do outro. O lado mais fraco bloqueia os peões numa casa que o bispo adversário nunca atacará. Mesmo dois peões a mais podem não bastar.', 'Com damas ou torres no tabuleiro, a lógica se inverte: quem ataca tem, na prática, uma peça a mais nas casas da sua cor.'] },
+      { titulo: 'Bispo ou cavalo', texto: ['O bispo prefere peões nas duas alas e posição aberta, porque age de longe. O cavalo prefere peões de um só lado e posições fechadas, e tem a vantagem de alcançar as duas cores. Com bispo, ponha os seus peões na cor contrária à dele, para não bloqueá-lo.'] },
+    ],
+    pratica: { titulo: 'A cor certa', introducao: 'Os mesmos elementos, mas agora o bispo é de casas escuras e controla h8.', fen: '7k/8/5K1P/8/8/8/3B4/8 w - - 0 1', lances: [['Kg6', 'O rei tira g7 e h7 do adversário.'], ['Kg8'], ['h7+', 'Com xeque: o rei não pode ficar em g8.'], ['Kh8'], ['Bc3#', 'O bispo chega à grande diagonal. Com o outro bispo, este lance não existiria.']] },
+    erros: ['Trocar peões até ficar só com o da torre, sem olhar a cor do bispo.', 'Trocar as outras peças para entrar em bispos de cores opostas quando se está melhor.', 'Pôr os peões na cor do próprio bispo e encerrá-lo.'],
+    resumo: 'A cor do bispo decide: a da casa de promoção, a do bispo adversário e a dos seus peões.',
+    exercicios: [
+      mc('cor', 'Qual é o resultado correto desta posição, com as brancas a jogar?', ['As brancas ganham', 'Empate', 'As pretas ganham'], 1, 'O bispo é de casas claras, e h8 é escura. O rei preto não sai do canto.', { fen: '7k/8/5K2/7P/8/3B4/8/8 w - - 0 1' }),
+      lance('dominar', '2b1k3/2P2p2/3K1P2/P6p/5P1P/8/8/8 w - - 1 47', ['Kc6', 'Ba6', 'Kb6', 'Kd7', 'Kxa6'], 'O bispo preto segura o peão de c7. Persiga-o.', 'O rei ataca o bispo duas vezes seguidas. Ele não pode defender c8 e fugir ao mesmo tempo.', { origem: '02SGK' }),
+      lance('desvio', '8/8/8/7P/2n5/2K3P1/p1N5/1k6 b - - 0 63', ['Ne3', 'Nxe3', 'a1=Q+'], 'O cavalo branco guarda a1. Tire-o dali.', 'O cavalo preto se entrega para afastar o único defensor.', { origem: '02Bzk' }),
+      lance('rei-entra', '8/2p3k1/1p1p2Pn/p2P1K1P/P1P5/1P6/8/8 w - - 3 54', ['Ke6', 'Ng8', 'Kd7'], 'O cavalo está preso à ala do rei. Aonde vai o seu rei?', 'Enquanto o cavalo vigia os peões avançados, o rei toma os da outra ala.', { origem: '00hA5' }),
+      mc('opostos', 'Você tem dois peões a menos. Que troca mais o ajuda?', ['A que deixa bispos de cores opostas sem outras peças', 'A que deixa um final só de peões', 'A das torres, sempre', 'Nenhuma'], 0, 'É um dos finais com maior tendência ao empate. O final de peões, ao contrário, seria o pior.'),
+    ],
+    reflexao: { pergunta: 'Nesta posição as brancas têm um peão a mais. Explique por que não ganham e onde as pretas devem manter o bispo.', fen: '8/8/4k3/3b4/3P1K2/4B3/8/8 w - - 0 1', criterios: ['Disse que o bispo branco não ataca casas claras.', 'Indiquei a casa do bloqueio.', 'Distingui o caso com torres no tabuleiro.'], modelo: 'O peão precisa passar por d5, casa clara, que o bispo escuro nunca controla. As pretas mantêm o bispo na diagonal que vigia d5 e o rei por perto. O rei branco sozinho não expulsa os dois. Com torres, as brancas poderiam criar uma segunda ameaça, e a avaliação mudaria.' },
+    dominio: ['Dizer em segundos se um final de bispo e peão de torre se ganha.', 'Escolher trocas pensando na cor dos bispos.'],
+    fontes: ['silman', 'muller', 'dvoretsky', 'lichess'],
+  },
+  {
+    id: 'x-dama-final', titulo: 'Dama contra peão avançado', minutos: 40, area: 'finais', prerequisitos: ['x-mates-basicos', 'x-finais-peoes'],
+    objetivos: ['Ganhar com dama contra peão na sétima nas colunas centrais.', 'Conhecer as duas exceções e sua causa.', 'Reconhecer quando o rei está perto o bastante.'],
+    teoria: [
+      { titulo: 'O método', fen: 'K7/8/8/8/Q7/8/3pk3/8 w - - 0 1', legenda: 'Peão de dama na sétima fila, rei branco longe: ainda se ganha.', texto: ['A dama se aproxima com xeques até obrigar o rei preto a ficar na frente do próprio peão. Nesse momento o peão não ameaça promover, e o rei branco ganha um lance para se aproximar. Repete-se até que ele chegue.'] },
+      { titulo: 'As exceções', fen: 'K7/8/8/8/Q7/8/2pk4/8 w - - 0 1', legenda: 'Peão de bispo: empate, com o rei branco longe.', texto: ['Com peão de bispo, o defensor não precisa entrar na frente: foge para o canto, e tomar o peão afoga. Com peão de torre, ao ir para o canto ele já fica sem lances, e a dama é obrigada a afrouxar.', 'Com peão de rei, de dama ou de cavalo, ganha-se quase sempre. Com bispo ou torre, só se o rei atacante já estiver perto.'] },
+      { titulo: 'Perto quanto?', texto: ['Perto o suficiente para dar mate logo depois que o peão promove. Se o seu rei alcança as casas vizinhas do canto, permite-se a promoção e dá-se mate à queima-roupa. Conte os lances antes de entrar no final: muitas corridas de peões terminam aqui.'] },
+    ],
+    pratica: { titulo: 'Ganhar um tempo', introducao: 'O ciclo completo, uma vez. Repare em que momento o rei branco anda.', fen: 'K7/8/8/8/Q7/8/3pk3/8 w - - 0 1', lances: [['Qe4+', 'Xeque, e a dama se aproxima.'], ['Kf2', 'O rei preto quer sustentar a promoção.'], ['Qd3', 'Ataca o peão e controla d1.'], ['Ke1'], ['Qe3+', 'O xeque decisivo.'], ['Kd1', 'Se Rf1, então Dxd2. Agora o rei está na frente do peão.'], ['Kb7', 'O rei branco ganha um lance. O mesmo ciclo se repete até que ele chegue.']] },
+    erros: ['Dar xeques sem aproximar a dama.', 'Esquecer o afogamento no canto.', 'Entrar na corrida de peões sem saber em que coluna está o peão adversário.'],
+    resumo: 'Force o rei para a frente do peão e aproxime o seu. Cuidado com as colunas a, c, f e h.',
+    exercicios: [
+      mc('bispo', 'As brancas jogam. Qual é o resultado correto?', ['Ganham', 'Empate', 'Perdem'], 1, 'Peão de bispo com o rei branco longe: o rei preto vai para o canto, e tomar em c2 afoga.', { fen: 'K7/8/8/8/Q7/8/2pk4/8 w - - 0 1' }),
+      mc('dama', 'E aqui, com o peão na coluna da dama?', ['Ganham', 'Empate', 'Perdem'], 0, 'É a posição da prática: o rei preto é forçado para a frente do peão, e o branco ganha tempos.', { fen: 'K7/8/8/8/Q7/8/3pk3/8 w - - 0 1' }),
+      lance('rei-perto', '8/8/8/8/3K4/8/pk6/4Q3 w - - 0 1', ['Qc3+', 'Kb1', 'Kd3', 'a1=Q', 'Qc2#'], 'Peão de torre, mas o seu rei está perto. Ganhe.', 'O rei se aproxima, permite a promoção e dá mate. Se a1=C, a dama também vence.'),
+      lance('garfo-real', '7Q/pp3k2/8/3pP1p1/8/6PK/PP2q2P/8 b - - 0 27', ['g4+', 'Kh4', 'Qxh2+', 'Kxg4', 'Qxh8'], 'Force o rei para a linha em que a dama se perde.', 'Na coluna h, o xeque atravessa o rei e ganha a dama: um espeto. Finais de dama se decidem por xeques precisos.', { origem: '03VxU' }),
+      mc('causa', 'Por que o peão de bispo é exceção?', ['Porque anda mais depressa', 'Porque o rei defensor pode abandoná-lo no canto, e a captura o afoga', 'Porque a dama não o alcança', 'Porque promove com xeque'], 1, 'Entender a causa dispensa decorar a lista.'),
+    ],
+    reflexao: { pergunta: 'Numa corrida de peões, você promoverá primeiro, e ele ficará com um peão em a2, rei em b2. O que você precisa saber antes de entrar nela?', criterios: ['Reconheci o peão de torre como exceção.', 'Perguntei onde estará o meu rei.', 'Considerei promover com xeque ou controlando a casa dele.'], modelo: 'Com o peão em a2 e o rei em b2, só ganho se o meu rei estiver a poucos lances. Conto quantos lances ele gasta até c2 ou b3. Se estiver longe, procuro outra ordem: promover com xeque, ou ir primeiro com o rei deter o peão.' },
+    dominio: ['Executar o método sem perder nenhum tempo.', 'Dar o veredito correto nas oito colunas, com a razão.'],
+    fontes: ['villa', 'muller', 'dvoretsky', 'lichess'],
+  },
+  {
+    id: 'x-zugzwang', titulo: 'Zugzwang: a obrigação de jogar', minutos: 45, area: 'finais', prerequisitos: ['x-finais-peoes', 'x-visualizacao'],
+    objetivos: ['Definir zugzwang com rigor.', 'Usar lances de espera e tempos de reserva.', 'Analisar criticamente uma partida famosa.'],
+    teoria: [
+      { titulo: 'O que é', texto: ['Está em zugzwang quem perderia por ter de jogar, e não perderia se pudesse passar. A diferença para uma posição apenas ruim é essa: aqui é a vez, e não a ameaça, que faz o dano.', 'É comum nos finais, sobretudo de peões, porque há poucos lances úteis. No meio-jogo é raro: quase sempre existe um lance neutro.'] },
+      { titulo: 'Tempos de reserva', texto: ['Se a posição crítica depende de quem tem a vez, um lance de peão disponível em outra parte muda tudo. Quem tem mais lances de espera escolhe o momento. Por isso não se gastam lances de peão à toa num final.'] },
+      { titulo: 'A “imortal do zugzwang”', fen: '6k1/3q2p1/p2bp2p/3p1r2/1p1Pp3/3bQ1PP/PP1B1rB1/1N2R1RK w - - 0 26', legenda: 'Sämisch–Nimzowitsch, Copenhague, 1923, posição final. As brancas abandonaram.', texto: ['Com o tabuleiro cheio, as brancas não têm bom lance. A partida tornou célebre a ideia. Conferimos os vinte e sete lances legais com o Stockfish: todos perdem.', 'O mesmo exame mostra um limite da lenda. Se as brancas pudessem passar, as pretas ainda estariam muito melhor, e restavam por algum tempo lances de peão como a3. A posição é dominação completa, com zugzwang como desfecho, mais do que um zugzwang puro. Admirar não dispensa verificar.'] },
+    ],
+    pratica: { titulo: 'O cerco de Nimzowitsch', introducao: 'Lances 20 a 25. As pretas dão um cavalo por dois peões e pela sétima fila.', fen: 'r4rk1/3q2pp/p2bp3/1b1p1p1n/1p1P4/6PP/PP1BPPBK/1NRQ2R1 w - - 4 20', lances: [['e4', 'As brancas descobrem um ataque ao cavalo de h5.'], ['fxe4', 'As pretas o entregam.'], ['Qxh5'], ['Rxf2', 'A torre chega à segunda fila. As peças brancas não conseguem sair.'], ['Qg5'], ['Raf8'], ['Kh1'], ['R8f5', 'A dama branca perde as casas, uma a uma.'], ['Qe3'], ['Bd3', 'Tira outra casa e ameaça encerrar a dama com Te2.'], ['Rce1'], ['h6', 'Um lance calmo. Agora qualquer resposta piora a posição branca.']] },
+    erros: ['Chamar de zugzwang qualquer posição perdida.', 'Gastar lances de peão sem necessidade num final.', 'Repetir comentários clássicos sem conferir.'],
+    resumo: 'No zugzwang, a vez é um peso. Guarde lances de espera, e verifique se, passando, ele se salvaria.',
+    exercicios: [
+      lance('espera', '8/8/8/pp6/4k1p1/P1P3P1/1P2K3/8 b - - 3 53', ['a4', 'b3', 'axb3'], 'Tire das brancas os lances de espera.', 'Com a ala da dama travada, o rei branco terá de ceder passagem. Ao tentar abri-la, as brancas criam um peão passado preto.', { origem: '02kQm' }),
+      lance('tempo', '8/p7/1pp5/2P5/PP6/4Kp2/5Pk1/8 b - - 0 41', ['bxc5', 'bxc5', 'a5', 'Ke4', 'Kxf2'], 'Feche a ala da dama e ganhe o peão de f2.', 'Depois de a5 as brancas só têm lances de rei. Ele precisa largar f2.', { origem: '04yy4' }),
+      lance('troca-exata', '8/4k3/2R1r3/2Pp4/7p/3K2pP/6P1/8 w - - 0 56', ['Rxe6+', 'Kxe6', 'Kd4'], 'Troque as torres e deixe as pretas sem bons lances.', 'O rei preto precisa defender d5 e, ao mesmo tempo, deter o peão de c5. Ao mover-se, perde um dos dois.', { origem: '08Oqo' }),
+      lance('oposicao', '8/8/2p1k3/1p1p2pp/p2P1b2/P1PKNP1P/1P6/8 b - - 1 38', ['Bxe3', 'Kxe3', 'Kf5', 'Kf2', 'Kf4'], 'Passe ao final de peões em que as brancas ficam sem lances.', 'O rei preto toma a frente, e os lances de espera estão com as pretas.', { origem: '0AGoq' }),
+      mc('teste', 'Como verificar se uma posição é mesmo zugzwang?', ['Contando o material', 'Perguntando se o lado a jogar se salvaria caso pudesse passar a vez', 'Vendo se há xeque', 'Contando os lances legais'], 1, 'Se passar também perde, a causa é outra.'),
+    ],
+    reflexao: { pergunta: 'Na posição final de Sämisch–Nimzowitsch, escolha três lances brancos e mostre como cada um perde. Depois diga: é zugzwang puro?', fen: '6k1/3q2p1/p2bp2p/3p1r2/1p1Pp3/3bQ1PP/PP1B1rB1/1N2R1RK w - - 0 26', criterios: ['Dei uma resposta preta concreta a cada lance.', 'Usei o teste de passar a vez.', 'Distingui o efeito da partida do termo técnico.'], modelo: 'Bc1 perde o cavalo de b1 para Bxb1. Rh2 permite T5f3, porque o bispo de g2 fica cravado. g4 permite T5f3, e se Bxf3 vem Th2 mate, com o bispo de d6 ativo. Se passassem, as brancas continuariam presas, com quase todas as peças fora de jogo: é dominação que termina em zugzwang, não zugzwang puro.' },
+    dominio: ['Aplicar o teste de passar a vez.', 'Contar tempos de reserva dos dois lados num final de peões.'],
+    fontes: ['nimzowitsch', 'dvoretsky', 'lichess'],
+  },
+  {
+    id: 'x-estudos', titulo: 'Estudos artísticos como treino', minutos: 50, area: 'calculo', prerequisitos: ['x-visualizacao', 'x-finais-peoes', 'x-finais-torres'],
+    objetivos: ['Resolver dois estudos clássicos.', 'Calcular com uma só solução possível.', 'Tirar do estudo uma ideia aplicável à partida.'],
+    teoria: [
+      { titulo: 'O que é um estudo', texto: ['Um estudo é uma posição composta, com a tarefa de ganhar ou empatar por um caminho único. Serve ao treino porque não tolera o “mais ou menos”: ou a linha funciona contra toda defesa, ou não funciona.'] },
+      { titulo: 'Duas ameaças num só caminho', fen: '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', legenda: 'Richard Réti, 1921. As brancas jogam e empatam.', texto: ['O rei branco está fora do quadrado do peão preto e longe do seu. Parece perdido. Mas na diagonal ele se aproxima dos dois ao mesmo tempo: no tabuleiro, a diagonal gasta tantos lances quanto a linha reta.', 'A ideia volta em muitas partidas: um lance com dois propósitos vale por dois.'] },
+      { titulo: 'A promoção menor', fen: '8/8/1KP5/3r4/8/8/8/k7 w - - 0 1', legenda: 'Posição de Saavedra, 1895. As brancas jogam e ganham.', texto: ['A posição surgiu de uma partida de 1875 e foi tida por empatada, até que o padre Fernando Saavedra apontou o recurso final: promover a torre, e não a dama, porque a dama permitiria um afogamento. É sua única contribuição conhecida, e bastou para o seu nome.'] },
+    ],
+    pratica: { titulo: 'O caminho diagonal de Réti', introducao: 'Antes de cada lance branco, conte a distância do rei até os dois peões.', fen: '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', lances: [['Kg7', 'Um passo em direção aos dois peões.'], ['h4'], ['Kf6', 'Agora ameaça chegar a e7 e sustentar o próprio peão.'], ['Kb6', 'As pretas precisam gastar um lance. Se h3, então Re7, e os dois promovem.'], ['Ke5', 'De novo duas ameaças: d6, junto ao seu peão, e f4, dentro do quadrado do outro.'], ['Kxc6', 'O peão branco cai, mas custou o tempo que faltava.'], ['Kf4', 'O rei alcança o peão. Empate.']] },
+    erros: ['Mover as peças antes de esgotar o cálculo.', 'Olhar a solução depois de dois minutos.', 'Aceitar uma linha sem procurar a melhor defesa.'],
+    resumo: 'O estudo exige a linha inteira. Dele se leva uma ideia: duas ameaças num lance, a promoção menor, o afogamento.',
+    exercicios: [
+      lance('reti', '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', ['Kg7', 'h4', 'Kf6', 'Kb6', 'Ke5', 'Kxc6', 'Kf4'], 'Réti, 1921: jogam as brancas e empatam. Refaça de memória.', 'Cada lance em diagonal serve aos dois objetivos.'),
+      lance('saavedra', '8/8/1KP5/3r4/8/8/8/k7 w - - 0 1', ['c7', 'Rd6+', 'Kb5', 'Rd5+', 'Kb4', 'Rd4+', 'Kb3', 'Rd3+', 'Kc2', 'Rd4', 'c8=R', 'Ra4', 'Kb3'], 'Saavedra, 1895: jogam as brancas e ganham.', 'Se c8=D, Tc4+ força a captura e afoga. Com a torre não há afogamento: ameaça-se mate em a8, e depois de Ta4, Rb3 ataca a torre e ameaça mate em c1. No quarto lance, Rc3 também ganha, por transposição; o caminho pedido é Rb3.'),
+      lance('peao-contra-torre', '8/8/1r6/8/8/2K5/1P3k2/1R4q1 w - - 0 58', ['Rxg1', 'Kxg1', 'b4', 'Kf2', 'Kc4'], 'Jogam as brancas e empatam. Conte a distância do rei preto até o peão.', 'O rei preto está longe demais para ajudar a torre. Rei e peão avançam juntos, e a torre terá de se entregar por ele.', { origem: '0xxmT' }),
+      mc('canto', 'No estudo de Saavedra, por que o rei não pode ir para a coluna c logo no segundo lance?', ['Porque seria ilegal', 'Porque a torre vai a d1 e, se o peão promove, ganha a dama com um xeque em c1', 'Porque afoga', 'Porque perde a oposição'], 1, 'Se Rc5, Td1, e depois de c8=D vem Tc1+, que atravessa o rei e ganha a dama. Resultado: empate.'),
+      mc('diagonal', 'Que propriedade do tabuleiro o estudo de Réti explora?', ['O rei anda mais depressa no centro', 'Ir em diagonal custa ao rei tantos lances quanto ir em linha reta', 'Peões de torre não promovem', 'O rei alcança qualquer casa em quatro lances'], 1, 'Medida em lances de rei, a distância é o maior dos dois deslocamentos, e não a soma.'),
+    ],
+    reflexao: { pergunta: 'Escreva, sem mover peças, por que a promoção a dama não ganha na posição de Saavedra. Inclua todos os lances até o fim.', fen: '8/8/1KP5/3r4/8/8/8/k7 w - - 0 1', criterios: ['Dei a linha até o afogamento.', 'Expliquei por que a torre evita o problema.', 'Anotei quanto tempo levei antes de consultar.'], modelo: 'Com o rei em c2 e a torre preta em d4: c8=D Tc4+, Dxc4, e o rei preto em a1 não tem lance: b2, b1 e a2 estão controladas. É afogamento. Com c8=T, Tc4+ seria respondido por Txc4, e o rei preto ainda teria a2. Resta defender o mate em a8 com Ta4, e Rb3 decide.' },
+    dominio: ['Resolver um estudo novo por semana, com solução escrita antes de conferir.', 'Transpor a ideia de um estudo para uma posição de partida.'],
+    fontes: ['dvoretsky', 'muller', 'aagaard'],
+  },
+];
